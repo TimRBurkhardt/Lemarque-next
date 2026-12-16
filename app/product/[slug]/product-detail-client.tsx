@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AtelierHeader, AtelierFooter } from "@/components/atelier-header";
 import { CONTACT_HREF, pieceInquiryHref } from "@/lib/brand";
 import type { Collection } from "@/lib/collections";
@@ -15,7 +15,7 @@ import { AtelierImage } from "@/components/atelier-image";
 function PieceRail({ label, pieces }: { label: string; pieces: Product[] }) {
   if (!pieces.length) return null;
   return <section className={styles.related}>
-    <div className={styles.sectionHeading}><h2>{label}</h2><Link href="/collection/malum/shop">All pieces <ArrowUpRight size={14} aria-hidden="true" /></Link></div>
+    <div className={styles.sectionHeading}><h2>{label}</h2></div>
     <ul>{pieces.map(piece => <li key={piece.slug}><Link href={`/product/${piece.slug}`}>
       <div className={styles.relatedImage}><Image src={piece.images[0].src} alt={piece.images[0].alt} fill sizes="(max-width: 767px) 44vw, 23vw" /></div>
       <span>{piece.category}</span><h3>{piece.name}</h3>
@@ -71,14 +71,14 @@ function ProductPageContent({ product, collection }: { product: Product; collect
           </div>
         </section>
         <div className={styles.information} id="piece-information" tabIndex={-1}>
-          <Link className={styles.back} href={collectionHref}><ArrowLeft size={12} aria-hidden="true" /> Back to collection</Link>
+          <Link className={styles.back} href={collectionHref}>Back to collection</Link>
           <p className={styles.eyebrow}>{collection?.name ?? "LEMARQUE"} <span>/ {product.category}</span></p>
           <h1>{product.name}</h1>
           <p className={styles.description}>{product.description}</p>
           <div className={styles.inquiry}>
             <p>{product.price}</p>
-            <a className={styles.inquiryAction} href={pieceInquiryHref(product.name, product.slug)} aria-label={`Email an inquiry about ${product.name}`}>Email about this piece <ArrowUpRight size={18} aria-hidden="true" /></a>
-            <a className={styles.contactAlternative} href={CONTACT_HREF}>Other contact options <ArrowUpRight size={12} aria-hidden="true" /></a>
+            <a className={styles.inquiryAction} href={pieceInquiryHref(product.name, product.slug)} aria-label={`Email an inquiry about ${product.name}`}>Email about this piece</a>
+            <a className={styles.contactAlternative} href={CONTACT_HREF}>Other contact options</a>
           </div>
           <dl className={styles.facts}><div><dt>Collection</dt><dd>{collection?.name ?? "LEMARQUE"}{collection?.year ? ` · ${collection.year}` : ""}</dd></div><div><dt>Category</dt><dd>{product.category}</dd></div></dl>
         </div>

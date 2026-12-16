@@ -75,7 +75,6 @@
   bottom: clamp(1.25rem, 4vh, 3rem);
   display: flex;
   align-items: center;
-  gap: .75rem;
   min-height: 2.75rem;
   font: 400 var(--text-ui)/1.5 var(--font-atelier);
   letter-spacing: .085em;
@@ -192,17 +191,15 @@
   padding: 0 var(--atelier-gutter) 2rem;
   font: 400 var(--small)/1.4 var(--font-atelier);
 }
-.colophon a { display: flex; align-items: center; gap: .9rem; min-height: 2.75rem; }
-.colophon svg { width: 1.1rem; height: 1.1rem; stroke-width: 1.4; }
+.colophon a { display: flex; align-items: center; min-height: 2.75rem; }
 @media (hover: hover) and (pointer: fine) {
   .mount:not(:hover, :focus-within, :has([data-lens="true"])) .controls { opacity: 0; }
   .inquiry:hover { color: var(--ink); background: transparent; }
-  .colophon a:hover { text-decoration: underline; text-underline-offset: .3rem; }
+  .down:hover, .colophon a:hover { text-decoration: underline; text-underline-offset: .3rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .controls { transition: opacity .25s ease; }
   .inquiry { transition: color .25s ease, background-color .25s ease; }
-  .down:hover svg { transform: translateY(.24rem); }
   .print > :first-child { transition: transform .6s var(--ease); }
   .print:hover > :first-child { transform: scale(1.025); }
 }

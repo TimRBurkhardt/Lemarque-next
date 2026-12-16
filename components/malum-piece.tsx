@@ -3,7 +3,7 @@
 // Adapted from the Astryx product-detail template (Meta Platforms, Inc. and affiliates).
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowLeft, ArrowRight, Maximize2, X, ZoomIn } from "lucide-react";
+import { ArrowLeft, ArrowRight, Maximize2, X, ZoomIn } from "lucide-react";
 import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
@@ -197,7 +197,7 @@ export function MalumPiece({ piece, productName, initial, returnTo }: {
                   <Text as="p" textWrap="balance" className={styles.description}>{story.introduction}</Text>
                   <a className={styles.inquiry} href={pieceInquiryHref(productName, piece.slug)}>Contact for inquiries</a>
                 </VStack>
-                <a className={styles.down} href="#details">Details <ArrowDown aria-hidden="true" /></a>
+                <a className={styles.down} href="#details">Details</a>
               </section>
             </Grid>
           </section>
@@ -227,9 +227,9 @@ export function MalumPiece({ piece, productName, initial, returnTo }: {
       </Theme>
     </main>
     <footer className={styles.colophon}>
-      <Link href={returnTo}><ArrowLeft aria-hidden="true" /> MALUM</Link>
+      <Link href={returnTo}>MALUM</Link>
       {other.slug !== piece.slug && <Link href={pieceHref(other)} aria-label={"Next piece, " + other.name}>
-        {other.shortName} <ArrowRight aria-hidden="true" />
+        {other.shortName}
       </Link>}
     </footer>
     {gallery.open && <StudioViewer piece={{ ...piece, photos }} index={photos.indexOf(focused)} study={study} story={story}

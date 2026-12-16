@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
 import { malumSelection, wornPhotos, pieceHref } from "@/lib/malum/studio";
 import { useGallery } from "./use-malum-gallery";
 import { CONTACT_HREF } from "@/lib/brand";
@@ -71,7 +71,6 @@ function CollectionRail() {
             <Link href={pieceHref(piece)} aria-label={piece.name + " — details and inquiry"}>
               <span className={styles.longName}>{piece.name}</span>
               <span className={styles.shortName}>{piece.shortName}</span>
-              <ArrowUpRight aria-hidden="true" />
             </Link>
           </h2>
         </div>)}
@@ -133,7 +132,7 @@ export function MalumStudio({ indexOnly = false }: { indexOnly?: boolean }) {
               </span>
             </Link>
             <div className={styles.caption}>
-              <h2><Link href={url}>{name}<ArrowUpRight aria-hidden="true" /></Link></h2>
+              <h2><Link href={url}>{name}</Link></h2>
               <GalleryButton count={photos.length} open={() => gallery.select(piece, photos.indexOf(shot))} />
             </div>
           </article>;
@@ -142,7 +141,7 @@ export function MalumStudio({ indexOnly = false }: { indexOnly?: boolean }) {
     </main>
     <footer className={styles.signoff}>
       <Link href="/about">LEMARQUE © 2026</Link>
-      <a href={CONTACT_HREF}>Contact <ArrowUpRight aria-hidden="true" size={15} /></a>
+      <a href={CONTACT_HREF}>Contact</a>
     </footer>
     {selected && <StudioViewer piece={selected} index={selected.photos[gallery.index] ? gallery.index : 0}
       onSelect={index => gallery.select(selected, index, true)} onDismiss={gallery.dismiss} />}

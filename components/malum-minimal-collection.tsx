@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { flushSync } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { CONTACT_HREF } from "@/lib/brand";
 import styles from "./malum-minimal-collection.module.css";
 import { AtelierHeader } from "./atelier-header";
@@ -271,13 +271,13 @@ export function MalumMinimalCollection() {
 
       <main>
         <section className={`${styles.stage} ${piece ? styles.detailStage : ""}`} aria-labelledby="malum-title">
-          {piece && <button className={`${styles.back} ${styles.detailBack}`} onClick={showCollection}><ArrowLeft size={12} aria-hidden="true" /> Back to collection</button>}
+          {piece && <button className={`${styles.back} ${styles.detailBack}`} onClick={showCollection}>Back to collection</button>}
           <div className={`${styles.information} ${piece ? styles.pieceInformation : styles.overviewInformation}`}>
             <h1 id="malum-title" ref={heading} tabIndex={-1}>{piece?.name ?? "MALUM"}</h1>
             {piece && <p className={styles.specification}>{piece.category}</p>}
             {selected !== null && piece && <>
               <ImageControls index={selected} view={views[selected]} onChange={view => changeView(selected, view)} className={styles.detailControls} previewOnHover />
-              <Link className={styles.pieceLink} href={`/product/${piece.slug}`}>Details &amp; inquiry <ArrowUpRight size={16} aria-hidden="true" /></Link>
+              <Link className={styles.pieceLink} href={`/product/${piece.slug}`}>Details &amp; inquiry</Link>
               <div className={styles.pieceNavigation}>
                 <button disabled={selected === 0} onClick={() => select(selected - 1)} aria-label="Previous piece"><ArrowLeft size={16} /></button>
                 <span className={styles.srOnly} aria-live="polite">{piece.name}</span>
@@ -317,7 +317,7 @@ export function MalumMinimalCollection() {
                       {preview === index && <>
                         {galleries[index].map(photo => <link key={photo.src} rel="preload" as="image" href={photo.src} />)}
                         <ImageControls index={index} view={views[index]} onChange={view => changeView(index, view)} previewOnHover />
-                        <button className={styles.openPreview} onClick={() => select(index)}>Open gallery <ArrowUpRight size={16} aria-hidden="true" /></button>
+                        <button className={styles.openPreview} onClick={() => select(index)}>Open gallery</button>
                       </>}
                     </div>
                   </div></div>
@@ -334,10 +334,6 @@ export function MalumMinimalCollection() {
               }}><PieceImage index={selected} view={views[selected]} sizes="(max-width: 767px) 90vw, 55vw" priority retryable /></div>
             </div>
           )}
-
-          {!piece && <div className={styles.discover}>
-            <Link href="/collection/malum/shop">All pieces <ArrowRight size={16} aria-hidden="true" /></Link>
-          </div>}
         </section>
 
         <section className={styles.statement} aria-label="About MALUM">
@@ -348,7 +344,7 @@ export function MalumMinimalCollection() {
       <footer className={styles.footer}>
         <nav aria-label="More from LEMARQUE"><Link href="/collections">Collections</Link><Link href="/about">The house</Link></nav>
         <span>LEMARQUE © 2026</span>
-        <a href={CONTACT_HREF}>Contact <ArrowUpRight size={12} aria-hidden="true" /></a>
+        <a href={CONTACT_HREF}>Contact</a>
       </footer>
 
 

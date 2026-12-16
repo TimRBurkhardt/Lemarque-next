@@ -67,9 +67,8 @@
   .railRow[data-framing="portrait"] .portrait:hover .photo { transform: scale(1.055); }
 }
 @media (hover: hover) and (pointer: fine) {
-  .railTitle a:hover svg, .caption a:hover svg { transform: translate(2px,-2px); }
   .galleryButton:hover svg { transform: rotate(90deg); }
-  .caption a:hover { color: var(--muted); }
+  .railTitle a:hover, .caption a:hover { text-decoration: underline; text-underline-offset: .3rem; }
   .indexHeading button:hover { color: var(--ink); }
 }
 @media (max-width: 1000px) {
@@ -85,14 +84,13 @@
   .caption { padding: 10px 4px 0; }
   .caption h2 { font-size: clamp(.9375rem, 3.9vw, 1.125rem); }
   .caption a { gap: .25rem; align-items: start; min-height: 2.75rem; }
-  .caption h2 svg { margin-top: .1rem; width: 15px; height: 15px; }
   .indexHeading div { gap: .5rem; }
   .indexHeading h1 { font-size: 1rem; }
   .indexHeading button { font-size: .8125rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .page main svg, .caption a, .galleryButton { transition: none; }
-  .page main a:hover svg, .page main button:hover svg { transform: none; }
+  .page main button:hover svg { transform: none; }
 }
 
 .overview { --rail-gap: clamp(10px, 1vw, 16px); --bar: 48px; --reserve: 216px; }
@@ -130,10 +128,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .45em;
   min-height: 48px;
 }
-.railTitle h2 a svg { width: 13px; height: 13px; }
 .shortName { display: none; }
 .steps { position: absolute; inset: 0 -3.4rem; pointer-events: none; display: flex; justify-content: space-between; align-items: center; }
 .steps button { pointer-events: auto; display: grid; width: 44px; height: 44px; place-items: center; }
@@ -178,5 +174,5 @@
   font: 400 .8125rem/1.4 var(--font-atelier);
   border-top: 0;
 }
-.signoff a { display: flex; align-items: center; min-height: 2.75rem; gap: .75rem; }
+.signoff a { display: flex; align-items: center; min-height: 2.75rem; }
 .signoff a:hover { text-decoration: underline; text-underline-offset: .3rem; }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Minus, Plus, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Minus, Plus, X } from "lucide-react";
 import type { PieceNotes, Study } from "@/lib/malum/piece-notes";
 import { StudyPhoto } from "./malum-study";
 import { MalumPhoto } from "./malum-photo";
@@ -113,7 +113,7 @@ export function StudioViewer({ piece, index, onSelect, onDismiss, onProductPage,
           <button type="button" onClick={() => {
             close.current?.focus();
             onSelect(index);
-          }}>View full photograph <ArrowUpRight aria-hidden="true" /></button>
+          }}>View full photograph</button>
           {pager}
         </div>
       </section> : <>
@@ -131,7 +131,7 @@ export function StudioViewer({ piece, index, onSelect, onDismiss, onProductPage,
         {pager}
         {onProductPage
           ? <button className={styles.details} onClick={onDismiss}>Back to piece <X aria-hidden="true" /></button>
-          : <Link className={styles.details} href={pieceHref(piece, shot)}>Details &amp; inquiry <ArrowUpRight /></Link>}
+          : <Link className={styles.details} href={pieceHref(piece, shot)}>Details &amp; inquiry</Link>}
       </div>
       </>}
     </div>
