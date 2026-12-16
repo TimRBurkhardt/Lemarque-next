@@ -33,7 +33,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import useEmblaCarousel from "embla-carousel-react";
-import { preloadImage } from "@/lib/image-preload";
+import { isStudioExport, preloadImage } from "@/lib/image-preload";
 import { cn } from "@/lib/utils";
 
 export interface SwiperMedia {
@@ -251,10 +251,13 @@ function GroupSlides({
                 {shouldRenderMedia &&
                   (() => {
                     const isPriority = priority && index === 0;
+                    const studio = isStudioExport(slide.media.src);
                     return (
                       <Image
                         src={slide.media.src}
                         alt={slide.media.alt}
+                        unoptimized={studio}
+                        style={studio ? { objectPosition: "center 15%" } : undefined}
                         fill
                         {...(isPriority
                           ? { priority: true }

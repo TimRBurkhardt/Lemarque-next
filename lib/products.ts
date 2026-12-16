@@ -1,3 +1,4 @@
+import { bomber, suit } from "@/lib/malum/studio";
 // Product ("Kleidungsstück") data model.
 //
 // Every product listed here automatically gets:
@@ -107,18 +108,8 @@ export const products: Product[] = [
     category: "Jacket",
     price: "Price Upon Request",
     description:
-      "A boxy bomber in matte technical fabric with a high funnel collar and heavy-duty zip. Built for the MALUM outerwear line.",
-    images: [
-      { src: "/collections/malum/products/malum-bomber-jacket/01.webp", alt: "MALUM | MALUM Bomber Jacket", width: 1086, height: 1448 },
-      { src: "/collections/malum/products/malum-bomber-jacket/02.webp", alt: "MALUM | MALUM Bomber Jacket | detail 2", width: 1024, height: 1536 },
-      { src: "/collections/malum/products/malum-bomber-jacket/03.webp", alt: "MALUM | MALUM Bomber Jacket | detail 3", width: 1109, height: 1600 },
-      { src: "/collections/malum/products/malum-bomber-jacket/04.webp", alt: "MALUM | MALUM Bomber Jacket | detail 4", width: 1042, height: 1509 },
-      { src: "/collections/malum/products/malum-bomber-jacket/05.webp", alt: "MALUM | MALUM Bomber Jacket | detail 5", width: 1086, height: 1448 },
-      { src: "/collections/malum/products/malum-bomber-jacket/06.webp", alt: "MALUM | MALUM Bomber Jacket | detail 6", width: 1086, height: 1448 },
-      { src: "/collections/malum/products/malum-bomber-jacket/07.webp", alt: "MALUM | MALUM Bomber Jacket | detail 7", width: 1023, height: 1537 },
-      { src: "/collections/malum/products/malum-bomber-jacket/08.webp", alt: "MALUM | MALUM Bomber Jacket | detail 8", width: 1210, height: 1600 },
-      { src: "/collections/malum/products/malum-bomber-jacket/09.webp", alt: "MALUM | MALUM Bomber Jacket | detail 9", width: 1084, height: 1600 },
-    ],
+      "A high funnel collar fastens over a metal zip. Matte panels frame the shoulders and upper sleeves, with a softer sheen across the back. A ribbed hem draws in the boxy cut.",
+    images: bomber,
   },
   {
     slug: "malum-brawl-hoodie",
@@ -142,19 +133,8 @@ export const products: Product[] = [
     category: "Suit",
     price: "Price Upon Request",
     description:
-      "A single-breasted suit in cashmere barathea wool, tailored for a clean silhouette. Shown here with the matching leather duffle.",
-    images: [
-      { src: "/collections/malum/products/malum-cashmere-barathea-suit/01.webp", alt: "MALUM | Cashmere Barathea Suit", width: 1166, height: 1600 },
-      { src: "/collections/malum/products/malum-cashmere-barathea-suit/02.webp", alt: "MALUM | Cashmere Barathea Suit | detail 2", width: 1014, height: 1600 },
-      { src: "/collections/malum/products/malum-cashmere-barathea-suit/03.webp", alt: "MALUM | Cashmere Barathea Suit | detail 3", width: 1014, height: 1600 },
-      { src: "/collections/malum/products/malum-cashmere-barathea-suit/04.webp", alt: "MALUM | Cashmere Barathea Suit | detail 4", width: 1211, height: 1600 },
-      { src: "/collections/malum/products/malum-cashmere-barathea-suit/05.webp", alt: "MALUM | Cashmere Barathea Suit | detail 5", width: 974, height: 1600 },
-      { src: "/collections/malum/products/malum-cashmere-barathea-suit/06.webp", alt: "MALUM | Cashmere Barathea Suit | detail 6", width: 1013, height: 1600 },
-      { src: "/collections/malum/products/malum-cashmere-barathea-suit/07.webp", alt: "MALUM | Cashmere Barathea Suit | detail 7", width: 1011, height: 1600 },
-      { src: "/collections/malum/products/malum-cashmere-barathea-suit/08.webp", alt: "MALUM | Cashmere Barathea Suit | detail 8", width: 1219, height: 1600 },
-      { src: "/collections/malum/products/malum-cashmere-barathea-suit/09.webp", alt: "MALUM | Cashmere Barathea Suit | detail 9", width: 1014, height: 1600 },
-      { src: "/collections/malum/products/malum-cashmere-barathea-suit/10.webp", alt: "MALUM | Cashmere Barathea Suit | detail 10", width: 1145, height: 1600 },
-    ],
+      "A single-breasted jacket in black cashmere barathea with a defined shoulder, a single button at the waist and slanted pockets. The matching trousers have straight legs and pressed front creases.",
+    images: suit,
   },
   {
     slug: "malum-halfsleeve-suiting-set",

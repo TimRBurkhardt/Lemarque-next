@@ -1,3 +1,5 @@
+import { malumSelection, studioCovers } from "@/lib/malum/studio";
+
 export interface CollectionImage {
   src: string;
   alt: string;
@@ -68,6 +70,11 @@ export interface Collection {
 
 const IMG_BASE = "https://le-marque.com/wp-content/uploads";
 
+// The collections feed opens with the two current covers, then the matching angles.
+const malumFeed = [...studioCovers, ...["Profile", "Back"].flatMap(view =>
+  malumSelection.map(piece => piece.photos.find(photo => photo.group === piece.portrait && photo.view === view)!)
+)];
+
 export const collections: Collection[] = [
   {
     slug: "malum",
@@ -75,7 +82,7 @@ export const collections: Collection[] = [
     season: "Collection",
     year: "2026",
     description:
-      "The newest LEMARQUE collection. Scroll through every look, swipe to shop each piece.",
+      "The Bomber Jacket and Cashmere Barathea Suit, seen from the front, side and back.",
     longDescription:
       "MALUM is the newest chapter for LEMARQUE: gowns cut like armor, cashmere outerwear closed with shark-tooth hardware, and leather goods built to outlast trend cycles. Scroll through every look, swipe right to shop the piece, and tap through to its own page for the full story.",
     // Nadir night plate: tiny boat upper-right, searchlight down-left
@@ -99,74 +106,9 @@ export const collections: Collection[] = [
       width: 1200,
       height: 630,
     },
-    // Same generated visual world as the hero/OG art (stormy sea at night,
-    // same cold color grade), but framed on an actual garment - a man in
-    // the Otodus Cashmere Coat on a dark shoreline - rather than the empty
-    // sea. This is what shows as the collection's "cover" when browsing
-    // /collections, matching how every other collection's cover is a real
-    // look photo.
-    browseImage: {
-      src: "/collections/malum/editorial/malum-editorial-coat.webp",
-      alt: "MALUM Collection | Otodus Cashmere Coat, stormy shoreline at night",
-      width: 1024,
-      height: 1365,
-    },
-    images: [
-      {
-        // Generated editorial shot, same stormy-sea-at-night setting as the
-        // hero/cover, so the first thing you see swiping past the cover
-        // isn't a plain white-background product photo.
-        src: "/collections/malum/editorial/malum-editorial-latex.webp",
-        alt: "MALUM Collection | Latex Slit Dress, stormy shoreline at night",
-        width: 1024,
-        height: 1365,
-      },
-      {
-        src: "/collections/malum/products/malum-siren-gown/01.webp",
-        alt: "MALUM Collection | Siren Gown",
-        width: 960,
-        height: 1600,
-      },
-      {
-        src: "/collections/malum/products/malum-ao-dai-gown/01.webp",
-        alt: "MALUM Collection | Ao Dai Gown",
-        width: 1086,
-        height: 1448,
-      },
-      {
-        src: "/collections/malum/products/malum-cashmere-barathea-suit/01.webp",
-        alt: "MALUM Collection | Cashmere Barathea Suit",
-        width: 1166,
-        height: 1600,
-      },
-      {
-        // Same sea-shore editorial shot used as the collection's browseImage,
-        // reused here as the piece's own cover instead of a plain studio
-        // photo so the browsing feed stays in the collection's visual world.
-        src: "/collections/malum/editorial/malum-editorial-coat.webp",
-        alt: "MALUM Collection | Otodus Cashmere Coat, stormy shoreline at night",
-        width: 1024,
-        height: 1365,
-      },
-      {
-        src: "/collections/malum/products/malum-otodus-trench-coat/01.webp",
-        alt: "MALUM Collection | Otodus Trench Coat",
-        width: 1195,
-        height: 1600,
-      },
-      {
-        src: "/collections/malum/products/malum-bomber-jacket/01.webp",
-        alt: "MALUM Collection | MALUM Bomber Jacket",
-        width: 1086,
-        height: 1448,
-      },
-      {
-        src: "/collections/malum/products/malum-blk-co-dress/01.webp",
-        alt: "MALUM Collection | Cut-Out Knit Dress",
-        width: 1086,
-        height: 1448,
-      },
-    ],
+    // The sea motif above is reserved for the original /classic experience.
+    browseImage: malumFeed[0],
+    images: malumFeed.slice(1),
     // Curated shop order (client-approved ranking). A look only appears
     // in the shop feed when `published: true`. Heels stay in
     // lib/products.ts with `lookIndex: -1` and are not listed here.
@@ -192,22 +134,12 @@ export const collections: Collection[] = [
         published: true,
       },
       {
-        image: {
-          src: "/collections/malum/products/malum-bomber-jacket/01.webp",
-          alt: "MALUM | MALUM Bomber Jacket",
-          width: 1086,
-          height: 1448,
-        },
+        image: studioCovers[0],
         pieceSlugs: ["malum-bomber-jacket"],
         published: true,
       },
       {
-        image: {
-          src: "/collections/malum/products/malum-cashmere-barathea-suit/01.webp",
-          alt: "MALUM | Cashmere Barathea Suit",
-          width: 1166,
-          height: 1600,
-        },
+        image: studioCovers[1],
         pieceSlugs: ["malum-cashmere-barathea-suit"],
         published: true,
       },
@@ -664,7 +596,9 @@ export function getCollection(slug: string): Collection | undefined {
 
 /** Looks that are live in the shop feed right now (see `Look.published`). */
 export function getShopLooks(collection: Collection): Look[] {
-  return (collection.looks ?? []).filter((look) => look.published);
+  const visible = (collection.looks ?? []).filter((look) => look.published);
+  if (collection.slug !== "malum") return visible;
+  return malumSelection.flatMap(({ slug }) => visible.filter(look => look.pieceSlugs.includes(slug)));
 }
 
 /** True when the collection has at least one published, shoppable look. */

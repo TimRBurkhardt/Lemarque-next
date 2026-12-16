@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCollection } from "@/lib/collections";
 import { getProduct, products } from "@/lib/products";
+import { MalumPiece } from "@/components/malum-piece";
+import { collectionHref, malumSelection } from "@/lib/malum/studio";
 import { ProductDetailClient } from "./product-detail-client";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ look?: string | string[]; frame?: string }>;
 };
 
 export async function generateStaticParams() {
@@ -41,12 +44,21 @@ export async function generateMetadata({
   };
 }
 
-export default async function ProductPage({ params }: PageProps) {
+export default async function ProductPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
   const product = getProduct(slug);
 
   if (!product) {
     notFound();
+  }
+
+  const piece = malumSelection.find(item => item.slug === product.slug);
+  if (piece) {
+    const { look, frame } = await searchParams;
+    const selected = piece.photos.find(shot => shot.key === look);
+    const returnTo = selected ? collectionHref(piece, selected, frame === "full") : "/collection/malum";
+    return <MalumPiece key={piece.slug + (selected?.key ?? "")} piece={piece} productName={product.name}
+      initial={selected?.key} returnTo={returnTo} />;
   }
 
   const collection = getCollection(product.collectionSlug);

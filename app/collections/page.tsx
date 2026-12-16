@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { collections } from "@/lib/collections";
+import { buildNextImageUrl } from "@/lib/image-preload";
 import { CollectionsPageClient } from "./collections-client";
 
 export const metadata: Metadata = {
@@ -17,16 +18,11 @@ export const metadata: Metadata = {
   },
 };
 
-function buildPreloadUrl(src: string, width = 1920): string {
-  return `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75`;
-}
-
 export default function CollectionsPage() {
   const firstCollection = collections[0];
   const preloadSrcs = [
-    firstCollection.heroImage.src,
+    (firstCollection.browseImage ?? firstCollection.heroImage).src,
     ...firstCollection.images.slice(0, 3).map((img) => img.src),
-    collections[1]?.heroImage.src,
   ].filter(Boolean);
 
   return (
@@ -36,7 +32,7 @@ export default function CollectionsPage() {
           key={src}
           rel="preload"
           as="image"
-          href={buildPreloadUrl(src)}
+          href={buildNextImageUrl(src)}
           fetchPriority="high"
         />
       ))}

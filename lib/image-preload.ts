@@ -4,7 +4,13 @@
 
 const preloadedUrls = new Set<string>();
 
+// Studio exports are already compressed for the web. Keep preloads and slides on the same URL.
+export function isStudioExport(src: string) {
+  return src.startsWith("/collections/malum/products/") && src.includes("/studio-v1/");
+}
+
 export function buildNextImageUrl(src: string, width = 1920): string {
+  if (isStudioExport(src)) return src;
   return `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75`;
 }
 

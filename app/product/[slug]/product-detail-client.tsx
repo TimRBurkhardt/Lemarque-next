@@ -12,18 +12,12 @@ import styles from "./product-detail.module.css";
 import system from "@/components/atelier-system.module.css";
 import { AtelierImage } from "@/components/atelier-image";
 
-// Prefer the existing garment-only studio photograph where one is available.
-function productPhotos(product: Product) {
-  const cover = product.slug === "malum-bomber-jacket" ? product.images.find(image => image.src.endsWith("/05.webp")) : product.images[0];
-  return cover ? [cover, ...product.images.filter(image => image.src !== cover.src)] : product.images;
-}
-
 function PieceRail({ label, pieces }: { label: string; pieces: Product[] }) {
   if (!pieces.length) return null;
   return <section className={styles.related}>
     <div className={styles.sectionHeading}><h2>{label}</h2><Link href="/collection/malum/shop">All pieces <ArrowUpRight size={14} aria-hidden="true" /></Link></div>
     <ul>{pieces.map(piece => <li key={piece.slug}><Link href={`/product/${piece.slug}`}>
-      <div className={styles.relatedImage}><Image src={productPhotos(piece)[0].src} alt={productPhotos(piece)[0].alt} fill sizes="(max-width: 767px) 44vw, 23vw" /></div>
+      <div className={styles.relatedImage}><Image src={piece.images[0].src} alt={piece.images[0].alt} fill sizes="(max-width: 767px) 44vw, 23vw" /></div>
       <span>{piece.category}</span><h3>{piece.name}</h3>
     </Link></li>)}</ul>
   </section>;
@@ -35,7 +29,7 @@ export function ProductDetailClient({ product, collection }: { product: Product;
 }
 
 function ProductPageContent({ product, collection }: { product: Product; collection: Collection | undefined }) {
-  const photos = productPhotos(product);
+  const photos = product.images;
   const [active, setActive] = useState(0);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const thumbnails = useRef<(HTMLButtonElement | null)[]>([]);

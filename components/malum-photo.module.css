@@ -1,0 +1,51 @@
+.frame {
+  --studio-paper: radial-gradient(ellipse 75% 78% at 50% 40%, #cecdcb, #c0bfbd 65%, #b4b3b1);
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+.master {
+  pointer-events: none;
+  opacity: 0;
+}
+.master[data-ready] { opacity: 1; }
+
+/* Mask and photograph use the same fitting coordinates, even inside
+   the closer mobile crops. Unsupported masks leave the photograph alone. */
+@supports (mask-image: url("")) {
+  .frame > img:first-child ~ .backdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mask-size: cover;
+    mask-position: center top;
+    mask-repeat: no-repeat;
+    background: var(--studio-paper);
+    opacity: .94;
+  }
+  .frame[data-gallery] > img:first-child ~ .backdrop {
+    mask-size: contain;
+    mask-position: center;
+  }
+}
+
+/* Extend the studio paper to the edges of a spread. The figure itself
+   always fits inside the page, with no stretching or cropping. */
+.frame[data-spread="true"] {
+  container-type: size;
+  /* The mask may arrive first. Keep both sides of it identical until paint. */
+  background: var(--studio-paper);
+}
+.frame[data-spread="true"] img { object-fit: contain; object-position: center bottom; }
+.frame[data-spread="true"] > img:first-child ~ .backdrop {
+  opacity: 1;
+  --side: max(0%, 50cqw - 33.33333cqh + .03rem);
+  --cap: max(0%, 100cqh - 150cqw + .03rem);
+  /* Feather the floor shadow before it reaches the edge of the frame. */
+  --fade: calc(var(--side) + min(4cqw, 2.66cqh));
+  --paper-x: linear-gradient(to right, black var(--side), transparent var(--fade) calc(100% - var(--fade)), black calc(100% - var(--side)));
+  --paper-y: linear-gradient(to bottom, black var(--cap), transparent var(--cap));
+  mask-size: contain, 100% 100%, 100% 100%;
+  mask-position: center bottom;
+}

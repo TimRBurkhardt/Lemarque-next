@@ -1,4 +1,4 @@
-.page { --surface: #f5f5f5; --gutter: var(--atelier-gutter); --grid-gap: var(--atelier-gap); --column: calc((100vw - 2 * var(--gutter) - 4 * var(--grid-gap)) / 5); --focus-space: 24px; position: relative; isolation: isolate; min-height: 100svh; overflow-x: clip; background: linear-gradient(155deg, #fafaf9 0%, #f6f6f4 48%, #efefed 100%); color: #111; color-scheme: light; font-family: "Malum Minimal", Arial, sans-serif; font-size: var(--text-ui); font-weight: 500; text-transform: uppercase; }
+.page { --surface: #f5f5f5; --gutter: var(--atelier-gutter); --grid-gap: var(--atelier-gap); --column: calc((100vw - 2 * var(--gutter) - 4 * var(--grid-gap)) / 5); --focus-space: 24px; position: relative; isolation: isolate; min-height: 100svh; overflow-x: clip; background: linear-gradient(155deg, #fafaf9 0%, #f6f6f4 48%, #efefed 100%); color: #111; color-scheme: light; font-family: var(--font-atelier); font-size: var(--text-ui); font-weight: 500; text-transform: uppercase; }
 .page ::selection { background: #111; color: white; }
 .page button { cursor: pointer; text-align: inherit; text-transform: uppercase; font-family: inherit; }
 .page button:disabled { cursor: default; opacity: .25; }
@@ -12,7 +12,7 @@
 .eyebrow { margin-bottom: 16px; font-size: var(--text-caption); letter-spacing: .12em; color: #666; }
 .information h1 { font-size: 1.375rem; font-weight: 500; line-height: 1.1; letter-spacing: .035em; outline: none; }
 .information.overviewInformation { left: 50%; right: auto; width: auto; transform: translateX(-50%); text-align: center; }
-.overviewInformation h1 { font-family: Arial, Helvetica, sans-serif; font-weight: 400; letter-spacing: .08em; }
+.overviewInformation h1 { font-family: var(--font-atelier); font-weight: 400; letter-spacing: .08em; }
 .specification { margin-top: 16px; font-size: var(--text-ui); text-transform: none; color: #666; }
 .pieceInformation { top: 50%; left: calc(var(--gutter) + 3 * (var(--column) + var(--grid-gap))); right: auto; width: calc(2 * var(--column) + var(--grid-gap)); transform: translateY(-50%); text-align: left; }
 .pieceInformation h1 { font-size: clamp(1.25rem, 1.8vw, 1.625rem); font-weight: 400; text-transform: none; letter-spacing: -.045em; line-height: 1.12; }

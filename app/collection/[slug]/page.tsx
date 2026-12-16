@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { MALUM_DESCRIPTION } from "@/lib/sharing";
 import { collections, getCollection } from "@/lib/collections";
 import { CollectionDetailClient } from "./collection-detail-client";
-import { MalumMinimalCollection } from "@/components/malum-minimal-collection";
+import { MalumStudio } from "@/components/malum-studio";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -54,7 +54,7 @@ export default async function CollectionPage({ params }: PageProps) {
     notFound();
   }
 
-  if (slug === "malum") return <MalumMinimalCollection />;
+  if (slug === "malum") return <MalumStudio />;
 
   return <CollectionDetailClient collection={collection} />;
 }

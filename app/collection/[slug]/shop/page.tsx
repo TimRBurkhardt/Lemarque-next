@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { collections, getCollection, hasShoppableLooks } from "@/lib/collections";
 import { buildShopGroups } from "@/lib/shop-groups";
+import { MalumStudio } from "@/components/malum-studio";
 import { LookShopClient } from "./look-shop-client";
 
 type PageProps = {
@@ -54,6 +55,8 @@ export default async function CollectionShopPage({ params }: PageProps) {
   if (!collection || !hasShoppableLooks(collection)) {
     notFound();
   }
+
+  if (slug === "malum") return <MalumStudio indexOnly />;
 
   // Preload the first couple of images that render immediately, the same
   // way app/collections/page.tsx does for the collections feed, so opening

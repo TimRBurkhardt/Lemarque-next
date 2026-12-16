@@ -10,6 +10,9 @@
     "vgpu:check": "vgpu check lib/vgpu/shaders/malum-ocean.wgsl --require-validation"
   },
   "dependencies": {
+    "@astryxdesign/core": "0.7.26",
+    "@astryxdesign/theme-neutral": "0.7.26",
+    "@stylexjs/stylex": "0.19.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "embla-carousel-react": "^8.6.0",
@@ -25,6 +28,7 @@
     "vgpu": "^0.3.1"
   },
   "devDependencies": {
+    "@astryxdesign/cli": "0.7.26",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

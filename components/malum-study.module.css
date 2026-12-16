@@ -1,0 +1,14 @@
+.crop {
+  display: block;
+  position: relative;
+  aspect-ratio: 1.4;
+  overflow: hidden;
+  background: var(--photo-gray);
+}
+.crop > span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  aspect-ratio: 2 / 3;
+}
+.crop img { object-fit: cover; object-position: center top; }

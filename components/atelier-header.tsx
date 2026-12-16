@@ -1,26 +1,36 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { CONTACT_HREF } from "@/lib/brand";
+import { malumSelection, wornPhotos } from "@/lib/malum/studio";
 import styles from "./atelier-header.module.css";
 
-export function AtelierHeader({ onCollection, collectionHref = "/collection/malum", collectionName = "MALUM" }: { onCollection?: () => void; collectionHref?: string; collectionName?: string }) {
-  const id = useId();
+const collectionPreview = wornPhotos(malumSelection[0])[0];
+
+export function AtelierHeader({ studio, onCollection, collectionHref = "/collection/malum", collectionName = "MALUM" }: { studio?: "collection" | "index" | "product"; onCollection?: () => void; collectionHref?: string; collectionName?: string }) {
+  const id = "atelier-navigation";
   const menu = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const close = () => menu.current?.hidePopover();
+  const menuName = open ? "Close" : "Menu";
   return <>
     <header className={styles.header}>
-      <button className={styles.trigger} popoverTarget={id} aria-expanded={open} aria-controls={id}>
-        <span className={styles.glyph} data-open={open} aria-hidden="true"><span /><span /></span>{open ? "Close" : "Menu"}
-      </button>
+      <div className={styles.identity}>
+        <button className={styles.trigger} popoverTarget={id} aria-label={menuName} aria-expanded={open} aria-controls={id}>
+          <span className={styles.glyph} data-open={open} aria-hidden="true"><span /><span /></span>
+          {!studio && menuName}
+        </button>
+        {studio === "collection" ? <h1>MALUM</h1> : studio && <Link href={collectionHref}>MALUM</Link>}
+      </div>
       <Link href="/" aria-label="LEMARQUE home" className={styles.crest}><Image src="/brand/crest.webp" alt="LEMARQUE crest" width={40} height={40} priority /></Link>
-      {onCollection ? <button className={styles.collection} onClick={onCollection}>Collection</button> : pathname === collectionHref ? <Link className={styles.collection} href={`${collectionHref}/shop`}>All pieces <ArrowUpRight size={14} aria-hidden="true" /></Link> : <Link className={styles.collection} href={collectionHref}>{collectionName}</Link>}
+      {studio && studio !== "collection" ? <Link className={styles.collection} href={collectionHref}>
+        <ArrowLeft size={16} aria-hidden="true" /> <span className={styles.backLong}>Back to collection</span><span className={styles.backShort}>Back</span>
+      </Link> : onCollection ? <button className={styles.collection} onClick={onCollection}>Collection</button> : studio === "collection" || pathname === collectionHref ? <Link className={styles.collection} href={`${collectionHref}/shop`}>All pieces <ArrowUpRight size={14} aria-hidden="true" /></Link> : <Link className={styles.collection} href={collectionHref}>{collectionName}</Link>}
     </header>
     <div id={id} ref={menu} popover="auto" className={styles.menu} onToggle={event => setOpen(event.currentTarget.matches(":popover-open"))}>
       <div className={styles.menuBody}>
@@ -31,7 +41,7 @@ export function AtelierHeader({ onCollection, collectionHref = "/collection/malu
           <Link href="/about" onClick={close} aria-current={pathname === "/about" ? "page" : undefined}>The house <ArrowUpRight aria-hidden="true" /></Link>
         </nav>
         <Link href="/collection/malum" className={styles.feature} onClick={close}>
-          <div className={styles.featureImage}><Image src="/collections/malum/products/malum-bomber-jacket/05.webp" alt="MALUM black bomber jacket" fill sizes="(max-width: 767px) 110px, 36vw" /></div>
+          <div className={styles.featureImage}><Image src={collectionPreview.src} alt={collectionPreview.alt} fill sizes="(max-width: 767px) 110px, 36vw" /></div>
           <div><span className={styles.label}>Current collection</span><p>MALUM <ArrowUpRight size={18} aria-hidden="true" /></p><span className={styles.featureLink}>View collection</span></div>
         </Link>
       </div>
