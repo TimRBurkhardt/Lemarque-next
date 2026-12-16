@@ -40,7 +40,7 @@ function CollectionRail() {
 
   useEffect(() => {
     const main = strip.current?.closest("main");
-    if (!strip.current || !main) return;
+    if (!main || !strip.current) return;
     const rows = Array.from(strip.current.children);
     let current = 0;
     let observer: IntersectionObserver;
@@ -59,37 +59,75 @@ function CollectionRail() {
       }, { rootMargin: `-${inset}px 0px` });
       rows.forEach(row => observer.observe(row));
     }
-    // A single wheel notch can be too short to escape the current snap point.
-    // Leave fine trackpad movement, horizontal gestures and zoom to the browser.
-    let lastWheel = -Infinity;
-    let stepping = false;
-    function stepPair(event: WheelEvent) {
-      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
-          event.defaultPrevented || !event.cancelable || event.deltaX || !event.deltaY ||
-          (window.visualViewport?.scale ?? 1) > 1) return;
-      const start = event.timeStamp - lastWheel > 180;
-      lastWheel = event.timeStamp;
-      if (!start) {
-        if (stepping) event.preventDefault();
-        return;
-      }
-      stepping = false;
-      if (event.deltaMode === WheelEvent.DOM_DELTA_PIXEL && Math.abs(event.deltaY) < 48) return;
-      const next = rows[current + Math.sign(event.deltaY)];
-      if (!next) return;
-      event.preventDefault();
-      stepping = true;
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      next.scrollIntoView({ block: "center", behavior: reduced ? "instant" : "smooth" });
-    }
 
+    // Keep wheel and trackpad input native. While the wheel is moving, the
+    // browser must not snap back between successive deltas.
+    const pointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const inputMode = () => main.toggleAttribute("data-wheel-snap", pointer.matches);
+    let settle = 0;
+    let origin = 0;
+    let travel = 0;
+    const align = (index: number, instant = false) => {
+      if (!pointer.matches || (window.visualViewport?.scale ?? 1) > 1) return;
+      const row = rows[index] ?? rows[current];
+      const rect = row.getBoundingClientRect();
+      if (Math.abs(rect.top + (rect.height - window.innerHeight) / 2) < 1) return;
+      if (window.scrollY === 0 && row === rows[0]) return;
+      row.scrollIntoView({ block: "center", behavior: instant || reduced.matches ? "instant" : "smooth" });
+    };
+    const cancel = () => {
+      window.clearTimeout(settle);
+      settle = 0;
+    };
+    const wheel = (event: WheelEvent) => {
+      if (!pointer.matches || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
+          Math.abs(event.deltaX) >= Math.abs(event.deltaY) || (window.visualViewport?.scale ?? 1) > 1) return;
+      if (!settle) {
+        origin = current;
+        travel = 0;
+      }
+      travel += event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1);
+      window.clearTimeout(settle);
+      settle = window.setTimeout(() => {
+        settle = 0;
+        // A short, deliberate notch can fall short of the next row's centre.
+        const step = current === origin && Math.abs(travel) >= 56 ? Math.sign(travel) : 0;
+        align(current + step);
+      }, 80);
+    };
+
+    const resize = () => {
+      align(current, true);
+      observeCentre();
+    };
+    // Keyboard and scrollbar navigation come to rest without a wheel event.
+    const rest = () => {
+      if (settle || !pointer.matches) return;
+      // Instant jumps and shared links can finish before the observer fires.
+      const centre = window.innerHeight / 2;
+      const nearest = rows.findIndex(row => row.getBoundingClientRect().bottom >= centre);
+      if (nearest >= 0) align(nearest);
+    };
+
+    inputMode();
+    pointer.addEventListener("change", inputMode);
     observeCentre();
-    main.addEventListener("wheel", stepPair, { passive: false });
-    window.addEventListener("resize", observeCentre);
+    main.addEventListener("wheel", wheel, { passive: true });
+    window.addEventListener("resize", resize);
+    window.addEventListener("scrollend", rest);
+    window.addEventListener("keydown", cancel);
+    window.addEventListener("pointerdown", cancel);
     return () => {
       observer.disconnect();
-      main.removeEventListener("wheel", stepPair);
-      window.removeEventListener("resize", observeCentre);
+      pointer.removeEventListener("change", inputMode);
+      main.removeEventListener("wheel", wheel);
+      cancel();
+      delete main.dataset.wheelSnap;
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("scrollend", rest);
+      window.removeEventListener("keydown", cancel);
+      window.removeEventListener("pointerdown", cancel);
     };
   }, []);
 

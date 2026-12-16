@@ -61,7 +61,7 @@
 /* Scale the subject and the backdrop together inside a stationary frame.
    The full looks have less headroom, especially at the shoes. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .photo { transition: transform .48s cubic-bezier(.22, 1, .36, 1); }
+  .photo { transition: transform .3s var(--ease); }
   .railRow[data-framing="portrait"] .photo { transform-origin: 50% 28%; }
   .pair .portrait:hover .photo, .railRow[data-position="active"] .portrait:hover .photo { transform: scale(1.036); }
   .railRow[data-position="active"][data-framing="portrait"] .portrait:hover .photo { transform: scale(1.055); }
@@ -93,8 +93,8 @@
   .page main button:hover svg { transform: none; }
 }
 
-/* One native scroll stop per matching pair, including the first and last. */
-:global(html):has(.overview):not(:has(dialog[open])) { scroll-snap-type: y mandatory; }
+/* Touch uses native snapping. Wheel input settles after the last delta. */
+:global(html):has(.overview:not([data-wheel-snap])):not(:has(dialog[open])) { scroll-snap-type: y mandatory; }
 .page:has(.overview) { position: relative; }
 .page .overview {
   --rail-gap: clamp(10px, 1vw, 16px);
@@ -137,16 +137,42 @@
 .print { position: absolute; inset: var(--title-room) 0 0; overflow: hidden; }
 .railRow .portrait:focus-visible { outline-color: var(--surface); outline-offset: -5px; }
 
-/* Shade only the neighbouring prints, growing darker towards the window edges. */
+/* Keep the falloff at the viewport edges as the prints move through it. */
 .railRow .portrait::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgb(0 0 0 / .12), rgb(0 0 0 / .56) var(--edge));
+  --falloff: rgb(12 11 10 / .38), rgb(12 11 10 / .22) 33%, rgb(12 11 10 / .07) 68%, rgb(12 11 10 / 0);
 }
-.railRow[data-position="above"] .portrait::after { transform: scaleY(-1); }
-.railRow[data-position="active"] .portrait::after { opacity: 0; }
+@supports (animation-timeline: view()) {
+  .railRow { view-timeline: --pair block; }
+  .railRow .portrait::after {
+    height: 100dvh;
+    opacity: 0;
+    background:
+      linear-gradient(to bottom, var(--falloff)) top / 100% var(--edge) no-repeat,
+      linear-gradient(to top, var(--falloff)) bottom / 100% var(--edge) no-repeat rgb(12 11 10 / .13);
+    animation: edgeShade linear both;
+    animation-timeline: --pair;
+  }
+  @keyframes edgeShade {
+    from { transform: translateY(-100%); opacity: 1; }
+    30%, 73% { opacity: 1; }
+    46%, 61% { opacity: 0; }
+    to { transform: translateY(var(--row-height)); opacity: 1; }
+  }
+}
+@supports not (animation-timeline: view()) {
+  .railRow .portrait::after {
+    background: linear-gradient(to bottom, rgb(12 11 10 / .13), rgb(12 11 10 / .46) var(--edge));
+  }
+  .railRow[data-position="above"] .portrait::after { transform: scaleY(-1); }
+  .railRow[data-position="active"] .portrait::after { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .railRow .portrait::after { transition: opacity .16s ease-out; }
+  }
+}
 .railTitle {
   position: absolute;
   inset: clamp(.55rem, 2cqw, 1.5rem) auto auto clamp(.55rem, 2cqw, 1.5rem);
@@ -160,8 +186,7 @@
 .shortName { display: none; }
 .railRow:not([data-position="active"]) .railTitle { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .railRow .portrait::after { transition: opacity .32s var(--ease); }
-  .railTitle { transition: opacity .22s ease; }
+  .railTitle { transition: opacity .13s ease-out; }
 }
 @media (forced-colors: active), (prefers-contrast: more) {
   .railTitle { mix-blend-mode: normal; color: var(--ink); background: var(--surface); }
