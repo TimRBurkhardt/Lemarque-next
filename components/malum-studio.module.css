@@ -121,14 +121,36 @@
 .railRow .portrait { width: 100%; aspect-ratio: 2 / 3; min-width: 0; }
 .railTitles a:focus-visible { outline-offset: -2px; }
 .railRow .portrait:focus-visible { outline-color: var(--surface); outline-offset: -5px; }
-.sticky { position: sticky; z-index: 4; top: 0; background: var(--surface); }
+/* Blend the sticky layer itself so the letters sample the photographs below. */
+.sticky {
+  position: sticky;
+  z-index: 4;
+  top: 0;
+  color: #fff;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
 .railTitles { overflow: hidden; }
-.railTitle h2 { font-size: var(--text-label); font-weight: 400; letter-spacing: -.015em; line-height: 1.25; }
+.railTitle h2 {
+  font-size: clamp(.9375rem, .875rem + .2vw, 1.0625rem);
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+}
 .railTitle a {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: fit-content;
+  margin-inline: auto;
+  padding-inline: .5rem;
   min-height: 48px;
+  text-align: center;
+  pointer-events: auto;
+}
+@media (forced-colors: active), (prefers-contrast: more) {
+  .sticky { mix-blend-mode: normal; color: var(--ink); }
+  .railTitle a, .steps button { background: var(--surface); }
 }
 .shortName { display: none; }
 .steps { position: absolute; inset: 0 -3.4rem; pointer-events: none; display: flex; justify-content: space-between; align-items: center; }
