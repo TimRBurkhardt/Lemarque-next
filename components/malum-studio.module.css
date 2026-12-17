@@ -108,14 +108,13 @@
   margin-inline: auto;
   container-type: inline-size;
 }
-.strip {
+.strip, .light {
   --title-room: 0px;
   --print-height: calc((100cqw - var(--rail-gap)) / 2 / var(--photo-ratio));
   --row-height: calc(var(--print-height) + var(--title-room));
   --edge: max(0px, (100dvh - var(--row-height)) / 2);
   /* On tall phones keep the opening pair close to the masthead. */
   --start: max(5.5rem, 15svh, var(--edge) - var(--row-height) * .35);
-  padding-block: min(var(--edge), var(--start)) var(--edge);
 }
 .strip[data-scrollable="true"] {
   overflow-x: auto;
@@ -124,6 +123,7 @@
   scrollbar-width: none;
 }
 .railRow {
+  position: relative;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: calc((100% - var(--rail-gap)) / 2);
@@ -138,48 +138,46 @@
 .print { position: absolute; inset: var(--title-room) 0 0; overflow: hidden; }
 .railRow .portrait:focus-visible { outline-color: var(--surface); outline-offset: -5px; }
 
-/* Keep the falloff at the viewport edges as the prints move through it. */
-.railRow .portrait::after {
+/* Keep two narrow gradients at the viewport edges. Scrolling moves the
+   photos beneath them without changing exposure on the active row. */
+.light {
+  position: sticky;
+  top: 0;
+  height: 0;
+  z-index: 1;
+  pointer-events: none;
+  --falloff: min(var(--start), var(--edge));
+  --column: calc((100% - var(--rail-gap)) / 2);
+  --shade: linear-gradient(to bottom,
+    rgb(12 11 10 / .45), rgb(12 11 10 / .33) 22%,
+    rgb(12 11 10 / .14) 53%, rgb(12 11 10 / .035) 80%, transparent);
+}
+.light::before, .light::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset-inline: 0;
+  height: var(--falloff);
+  background: var(--shade) left / var(--column) 100% no-repeat,
+              var(--shade) right / var(--column) 100% no-repeat;
+}
+.light::before { top: 0; }
+.light::after { top: calc(100dvh - var(--falloff)); transform: scaleY(-1); }
+
+/* Keep the masthead, footer and the spaces between prints on white paper. */
+.strip::before, .strip::after, .railRow + .railRow::before {
+  content: "";
+  display: block;
+  position: relative;
+  z-index: 2;
+  background: var(--surface);
   pointer-events: none;
-  /* Reuse a 1 × 128 strip instead of repainting two gradients during
-     scrolling in Firefox. Both directions use #0c0b0a with alpha
-     .38, .22, .07 and 0 at 0%, 33%, 68% and 100% respectively. */
-  --fade-top: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAACACAYAAADK+QP0AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAJ0lEQVQokWPg4eZKZGJgYPhPV4JhUFrJQC8l/yk1ioEUFnWU0MY8ADw1YiB/pCTPAAAAAElFTkSuQmCC");
-  --fade-bottom: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAACACAYAAADK+QP0AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAMklEQVQokWPg4eZiYGJgYAATjESyGKiihJFm5jFiIRhwSTCSooSRekYxUM9BVCTobCUA94wBgbfxYaQAAAAASUVORK5CYII=");
 }
-/* In Gecko, moving a viewport-sized layer over every masked photograph
-   repaints the spread. Use the existing row-based fade there. */
-@supports (animation-timeline: view()) and (not (-moz-appearance: none)) {
-  .railRow { view-timeline: --pair block; }
-  .railRow .portrait::after {
-    height: 100dvh;
-    opacity: 0;
-    background:
-      var(--fade-top) top / 100% var(--edge) no-repeat,
-      var(--fade-bottom) bottom / 100% var(--edge) no-repeat rgb(12 11 10 / .13);
-    animation: edgeShade linear both;
-    animation-timeline: --pair;
-  }
-  @keyframes edgeShade {
-    from { transform: translateY(-100%); opacity: 1; }
-    30%, 73% { opacity: 1; }
-    46%, 61% { opacity: 0; }
-    to { transform: translateY(var(--row-height)); opacity: 1; }
-  }
-}
-@supports (not (animation-timeline: view())) or (-moz-appearance: none) {
-  .railRow .portrait::after {
-    background: var(--fade-bottom) top / 100% var(--edge) no-repeat padding-box rgb(12 11 10 / .13);
-    border-bottom: max(0px, var(--row-height) - var(--edge)) solid rgb(12 11 10 / .46);
-  }
-  .railRow[data-position="above"] .portrait::after { transform: scaleY(-1); }
-  .railRow[data-position="active"] .portrait::after { opacity: 0; }
-  @media (prefers-reduced-motion: no-preference) {
-    .railRow .portrait::after { transition: opacity .16s ease-out; }
-  }
+.strip::before { height: min(var(--edge), var(--start)); }
+.strip::after { height: var(--edge); }
+.railRow + .railRow::before {
+  position: absolute;
+  inset: auto 0 100%;
+  height: var(--rail-gap);
 }
 .railTitle {
   position: absolute;
@@ -194,17 +192,16 @@
 .shortName { display: none; }
 .railRow:not([data-position="active"]) .railTitle { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .railTitle { transition: opacity .13s ease-out; }
+  .railTitle { transition: opacity .165s ease-out; }
 }
 @supports (-moz-appearance: none) {
   /* The title sits on the neutral upper corner of the print. Match the
      inverted ink without blending against the full photo on every frame. */
   .railTitle { mix-blend-mode: normal; color: #393938; }
-  .railTitle, .railRow .portrait::after, main[data-scrolled] .railRow .photo { transition: none; }
 }
 @media (forced-colors: active), (prefers-contrast: more) {
   .railTitle { mix-blend-mode: normal; color: var(--ink); background: var(--surface); }
-  .railRow .portrait::after { display: none; }
+  .light { display: none; }
 }
 .steps { position: sticky; z-index: 4; top: 50%; height: 0; margin-inline: -3.4rem; pointer-events: none; display: flex; justify-content: space-between; align-items: center; }
 .steps button { pointer-events: auto; display: grid; width: 44px; height: 44px; place-items: center; }
@@ -237,12 +234,12 @@
   .railTitle { width: min-content; font-size: clamp(1rem, 2.8cqw, 1.125rem); }
 }
 @container (max-width: 28rem) {
-  .strip { --title-room: 1.875rem; }
+  .strip, .light { --title-room: 1.875rem; }
   .railTitle { width: auto; max-width: none; inset: .72rem auto auto .75rem; font-size: 1.0625rem; }
   .railRow .portrait { background: radial-gradient(ellipse 75% 78% at 50% 44%, #cecdcb, #c0bfbd 65%, #b4b3b1); }
   .print { mask-image: linear-gradient(transparent, #000 .45rem); }
 }
-.overview + .signoff { position: absolute; inset: auto 0 0; }
+.overview + .signoff { position: absolute; z-index: 3; inset: auto 0 0; }
 .page .signoff {
   display: flex;
   align-items: center;

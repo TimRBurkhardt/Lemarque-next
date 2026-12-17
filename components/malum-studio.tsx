@@ -46,7 +46,7 @@ function CollectionRail() {
     let observer: IntersectionObserver;
 
     // A tall viewport can show several complete rows. Only the pair crossing
-    // the centre line should carry the titles and the unshaded photographs.
+    // the centre line should carry the titles.
     function observeCentre() {
       observer?.disconnect();
       const inset = Math.max(0, Math.floor(window.innerHeight / 2) - 1);
@@ -65,7 +65,6 @@ function CollectionRail() {
     const pointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const inputMode = () => main.toggleAttribute("data-wheel-snap", pointer.matches);
-    const gecko = CSS.supports("-moz-appearance", "none");
     let frame = 0;
     const stopAlignment = () => {
       if (frame) window.cancelAnimationFrame(frame);
@@ -82,21 +81,25 @@ function CollectionRail() {
       const distance = rect.top + (rect.height - window.innerHeight) / 2;
       if (Math.abs(distance) < 1) return;
       if (window.scrollY === 0 && row === rows[0]) return;
-      const animate = !instant && !reduced.matches;
-      if (!gecko || !animate) {
-        row.scrollIntoView({ block: "center", behavior: animate ? "smooth" : "instant" });
+      if (instant || reduced.matches) {
+        row.scrollIntoView({ block: "center", behavior: "instant" });
         return;
       }
 
-      // Firefox's native smooth scroll can keep moving for over 700 ms.
-      // Only ease the final correction, with no layout reads during it.
+      // Ease only the remaining distance after the gesture. Short corrections
+      // settle sooner. Both ends have zero velocity, with no overshoot.
       const from = window.scrollY;
-      const start = performance.now();
+      const duration = 150 + 165 * Math.min(1, Math.abs(distance) / rect.height);
+      let previous: number | undefined;
+      let elapsed = 0;
       const tick = (now: number) => {
-        const progress = Math.min(1, Math.max(0, now - start) / 175);
-        const eased = 1 - (1 - progress) ** 3;
+        // A late frame during image decoding must not skip half the move.
+        elapsed += Math.min(now - (previous ?? now), 1000 / 30);
+        previous = now;
+        const t = Math.min(1, elapsed / duration);
+        const eased = 1 - (1 - t) ** 3 * (1 + 3 * t);
         window.scrollTo({ top: from + distance * eased, behavior: "instant" });
-        frame = progress < 1 ? window.requestAnimationFrame(tick) : 0;
+        frame = t < 1 ? window.requestAnimationFrame(tick) : 0;
       };
       frame = window.requestAnimationFrame(tick);
     };
@@ -112,19 +115,23 @@ function CollectionRail() {
       // Small pixel deltas often start a continuous gesture. Firefox can
       // deliver the following deltas several frames late. Reserve the short
       // delay for a single wheel notch or a large first step.
-      const quickStep = !settle && (event.deltaMode === WheelEvent.DOM_DELTA_LINE || Math.abs(event.deltaY) >= 100);
+      const lineMode = event.deltaMode === WheelEvent.DOM_DELTA_LINE;
+      const quickStep = !settle && (lineMode || Math.abs(event.deltaY) >= 100);
       if (!settle) {
         origin = current;
         travel = 0;
       }
-      travel += event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1);
+      travel += event.deltaY * (lineMode ? 16 : 1);
       window.clearTimeout(settle);
       settle = window.setTimeout(() => {
         settle = 0;
-        // A short, deliberate notch can fall short of the next row's centre.
-        const step = current === origin && Math.abs(travel) >= 56 ? Math.sign(travel) : 0;
+        // A wheel notch advances one pair. A trackpad nudge should not
+        // throw an entire photograph past the reader.
+        const threshold = Math.min(200, rows[origin].clientHeight * .3);
+        const advance = lineMode || quickStep || Math.abs(travel) >= threshold;
+        const step = current === origin && advance ? Math.sign(travel) : 0;
         align(current + step);
-      }, quickStep ? 80 : 200);
+      }, quickStep ? 60 : 160);
     };
 
     const resize = () => {
@@ -183,6 +190,7 @@ function CollectionRail() {
       <button disabled={offset === 0} onClick={() => slideTo(offset - 1)} aria-label="Previous piece"><ArrowLeft /></button>
       <button disabled={offset === maxOffset} onClick={() => slideTo(offset + 1)} aria-label="Next piece"><ArrowRight /></button>
     </div>}
+    <div className={styles.light} aria-hidden="true" />
     <div className={styles.strip} ref={strip} data-scrollable={maxOffset > 0} onScroll={follow}>
       {spreads.map(({ framing, view, shots }, row) => {
         const Title = row === 0 ? "h2" : "span";
@@ -192,7 +200,9 @@ function CollectionRail() {
           {looks.map((piece, col) => {
             const index = shots[col];
             const shot = piece.photos[index];
+            // Prime each product once. The other angles only change its query.
             return <Link key={piece.slug} href={pieceHref(piece, shot, framing)} className={styles.portrait}
+              prefetch={row === 0 ? null : false}
               aria-label={`View ${piece.name} details, ${shot.group}, ${shot.view}`}>
               <span className={styles.print}>
                 <span className={styles.photo} data-shot={shot.key}>
