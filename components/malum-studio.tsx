@@ -83,6 +83,10 @@ function CollectionRail() {
     const wheel = (event: WheelEvent) => {
       if (!pointer.matches || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
           Math.abs(event.deltaX) >= Math.abs(event.deltaY) || (window.visualViewport?.scale ?? 1) > 1) return;
+      // Small pixel deltas often start a continuous gesture. Firefox can
+      // deliver the following deltas several frames late. Reserve the short
+      // delay for a single wheel notch or a large first step.
+      const quickStep = !settle && (event.deltaMode === WheelEvent.DOM_DELTA_LINE || Math.abs(event.deltaY) >= 100);
       if (!settle) {
         origin = current;
         travel = 0;
@@ -94,7 +98,7 @@ function CollectionRail() {
         // A short, deliberate notch can fall short of the next row's centre.
         const step = current === origin && Math.abs(travel) >= 56 ? Math.sign(travel) : 0;
         align(current + step);
-      }, 80);
+      }, quickStep ? 80 : 200);
     };
 
     const resize = () => {
