@@ -18,7 +18,7 @@ import { isWorn, malumSelection, pieceHref, type StudioPhoto, type StudioPiece }
 import { AtelierHeader } from "./atelier-header";
 import { notes, type PieceNotes } from "@/lib/malum/piece-notes";
 import { StudyPhoto } from "./malum-study";
-import { MalumPhoto } from "./malum-photo";
+import { MalumPhoto, usePhotoHover } from "./malum-photo";
 import { StudioViewer } from "./malum-viewer";
 import { useGallery } from "./use-malum-gallery";
 import system from "./atelier-system.module.css";
@@ -170,6 +170,7 @@ export function MalumPiece({ piece, productName, initial, returnTo }: {
   const [detailIndex, setDetailIndex] = useState(0);
   const current = malumSelection.findIndex(item => item.slug === piece.slug);
   const other = malumSelection[(current + 1) % malumSelection.length];
+  const main = usePhotoHover();
   const gallery = useGallery(true);
   const focused = source[gallery.index] ?? source[0];
   const study = story.studies.find(item => item.key === focused.key && item.label === gallery.detail);
@@ -185,7 +186,7 @@ export function MalumPiece({ piece, productName, initial, returnTo }: {
   return <VStack className={`${system.surface} ${studio.page} ${styles.page}`} gap={0}>
     <a className={studio.skip} href="#information">Skip to piece information</a>
     <AtelierHeader studio="product" collectionHref={returnTo} />
-    <main>
+    <main ref={main}>
       <Theme theme={neutralTheme} mode="light">
         <article className={styles.article}>
           <section className={styles.cover} aria-labelledby="piece-title">

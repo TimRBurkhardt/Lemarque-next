@@ -63,8 +63,9 @@
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .photo { transition: transform .3s var(--ease); }
   .railRow[data-framing="portrait"] .photo { transform-origin: 50% 28%; }
-  .pair .portrait:hover .photo, .railRow[data-position="active"] .portrait:hover .photo { transform: scale(1.036); }
-  .railRow[data-position="active"][data-framing="portrait"] .portrait:hover .photo { transform: scale(1.055); }
+  main:not([data-scrolled]) .pair .portrait:hover .photo,
+  main:not([data-scrolled]) .railRow[data-position="active"] .portrait:hover .photo { transform: scale(1.036); }
+  main:not([data-scrolled]) .railRow[data-position="active"][data-framing="portrait"] .portrait:hover .photo { transform: scale(1.055); }
 }
 @media (hover: hover) and (pointer: fine) {
   .galleryButton:hover svg { transform: rotate(90deg); }
@@ -143,7 +144,11 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  --falloff: rgb(12 11 10 / .38), rgb(12 11 10 / .22) 33%, rgb(12 11 10 / .07) 68%, rgb(12 11 10 / 0);
+  /* Reuse a 1 × 128 strip instead of repainting two gradients during
+     scrolling in Firefox. Both directions use #0c0b0a with alpha
+     .38, .22, .07 and 0 at 0%, 33%, 68% and 100% respectively. */
+  --fade-top: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAACACAYAAADK+QP0AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAJ0lEQVQokWPg4eZKZGJgYPhPV4JhUFrJQC8l/yk1ioEUFnWU0MY8ADw1YiB/pCTPAAAAAElFTkSuQmCC");
+  --fade-bottom: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAACACAYAAADK+QP0AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAMklEQVQokWPg4eZiYGJgYAATjESyGKiihJFm5jFiIRhwSTCSooSRekYxUM9BVCTobCUA94wBgbfxYaQAAAAASUVORK5CYII=");
 }
 @supports (animation-timeline: view()) {
   .railRow { view-timeline: --pair block; }
@@ -151,8 +156,8 @@
     height: 100dvh;
     opacity: 0;
     background:
-      linear-gradient(to bottom, var(--falloff)) top / 100% var(--edge) no-repeat,
-      linear-gradient(to top, var(--falloff)) bottom / 100% var(--edge) no-repeat rgb(12 11 10 / .13);
+      var(--fade-top) top / 100% var(--edge) no-repeat,
+      var(--fade-bottom) bottom / 100% var(--edge) no-repeat rgb(12 11 10 / .13);
     animation: edgeShade linear both;
     animation-timeline: --pair;
   }
@@ -165,7 +170,8 @@
 }
 @supports not (animation-timeline: view()) {
   .railRow .portrait::after {
-    background: linear-gradient(to bottom, rgb(12 11 10 / .13), rgb(12 11 10 / .46) var(--edge));
+    background: var(--fade-bottom) top / 100% var(--edge) no-repeat padding-box rgb(12 11 10 / .13);
+    border-bottom: max(0px, var(--row-height) - var(--edge)) solid rgb(12 11 10 / .46);
   }
   .railRow[data-position="above"] .portrait::after { transform: scaleY(-1); }
   .railRow[data-position="active"] .portrait::after { opacity: 0; }

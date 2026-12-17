@@ -7,7 +7,7 @@ import { malumSelection, wornPhotos, pieceHref } from "@/lib/malum/studio";
 import { useGallery } from "./use-malum-gallery";
 import { CONTACT_HREF } from "@/lib/brand";
 import { AtelierHeader } from "./atelier-header";
-import { MalumPhoto } from "./malum-photo";
+import { MalumPhoto, usePhotoHover } from "./malum-photo";
 import { StudioViewer } from "./malum-viewer";
 import system from "./atelier-system.module.css";
 import styles from "./malum-studio.module.css";
@@ -182,6 +182,7 @@ function CollectionRail() {
 }
 
 export function MalumStudio({ indexOnly = false }: { indexOnly?: boolean }) {
+  const main = usePhotoHover();
   const gallery = useGallery();
   const [angle, setAngle] = useState("Front");
   const { hash, slug } = gallery;
@@ -198,7 +199,7 @@ export function MalumStudio({ indexOnly = false }: { indexOnly?: boolean }) {
   return <div className={`${system.surface} ${styles.page}`}>
     <a className={styles.skip} href="#pieces">Skip to pieces</a>
     <AtelierHeader studio={indexOnly ? "index" : "collection"} />
-    <main id="pieces" className={indexOnly ? undefined : styles.overview}>
+    <main ref={main} id="pieces" className={indexOnly ? undefined : styles.overview}>
       {indexOnly ? <><div className={styles.indexHeading}>
         <h1>All pieces</h1>
         <div role="group" aria-label="View both looks">
