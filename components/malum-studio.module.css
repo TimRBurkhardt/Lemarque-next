@@ -150,7 +150,9 @@
   --fade-top: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAACACAYAAADK+QP0AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAJ0lEQVQokWPg4eZKZGJgYPhPV4JhUFrJQC8l/yk1ioEUFnWU0MY8ADw1YiB/pCTPAAAAAElFTkSuQmCC");
   --fade-bottom: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAACACAYAAADK+QP0AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAMklEQVQokWPg4eZiYGJgYAATjESyGKiihJFm5jFiIRhwSTCSooSRekYxUM9BVCTobCUA94wBgbfxYaQAAAAASUVORK5CYII=");
 }
-@supports (animation-timeline: view()) {
+/* In Gecko, moving a viewport-sized layer over every masked photograph
+   repaints the spread. Use the existing row-based fade there. */
+@supports (animation-timeline: view()) and (not (-moz-appearance: none)) {
   .railRow { view-timeline: --pair block; }
   .railRow .portrait::after {
     height: 100dvh;
@@ -168,7 +170,7 @@
     to { transform: translateY(var(--row-height)); opacity: 1; }
   }
 }
-@supports not (animation-timeline: view()) {
+@supports (not (animation-timeline: view())) or (-moz-appearance: none) {
   .railRow .portrait::after {
     background: var(--fade-bottom) top / 100% var(--edge) no-repeat padding-box rgb(12 11 10 / .13);
     border-bottom: max(0px, var(--row-height) - var(--edge)) solid rgb(12 11 10 / .46);
@@ -193,6 +195,12 @@
 .railRow:not([data-position="active"]) .railTitle { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .railTitle { transition: opacity .13s ease-out; }
+}
+@supports (-moz-appearance: none) {
+  /* The title sits on the neutral upper corner of the print. Match the
+     inverted ink without blending against the full photo on every frame. */
+  .railTitle { mix-blend-mode: normal; color: #393938; }
+  .railTitle, .railRow .portrait::after, main[data-scrolled] .railRow .photo { transition: none; }
 }
 @media (forced-colors: active), (prefers-contrast: more) {
   .railTitle { mix-blend-mode: normal; color: var(--ink); background: var(--surface); }

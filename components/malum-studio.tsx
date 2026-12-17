@@ -65,22 +65,48 @@ function CollectionRail() {
     const pointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const inputMode = () => main.toggleAttribute("data-wheel-snap", pointer.matches);
+    const gecko = CSS.supports("-moz-appearance", "none");
+    let frame = 0;
+    const stopAlignment = () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = 0;
+    };
     let settle = 0;
     let origin = 0;
     let travel = 0;
     const align = (index: number, instant = false) => {
+      stopAlignment();
       if (!pointer.matches || (window.visualViewport?.scale ?? 1) > 1) return;
       const row = rows[index] ?? rows[current];
       const rect = row.getBoundingClientRect();
-      if (Math.abs(rect.top + (rect.height - window.innerHeight) / 2) < 1) return;
+      const distance = rect.top + (rect.height - window.innerHeight) / 2;
+      if (Math.abs(distance) < 1) return;
       if (window.scrollY === 0 && row === rows[0]) return;
-      row.scrollIntoView({ block: "center", behavior: instant || reduced.matches ? "instant" : "smooth" });
+      const animate = !instant && !reduced.matches;
+      if (!gecko || !animate) {
+        row.scrollIntoView({ block: "center", behavior: animate ? "smooth" : "instant" });
+        return;
+      }
+
+      // Firefox's native smooth scroll can keep moving for over 700 ms.
+      // Only ease the final correction, with no layout reads during it.
+      const from = window.scrollY;
+      const start = performance.now();
+      const tick = (now: number) => {
+        const progress = Math.min(1, Math.max(0, now - start) / 175);
+        const eased = 1 - (1 - progress) ** 3;
+        window.scrollTo({ top: from + distance * eased, behavior: "instant" });
+        frame = progress < 1 ? window.requestAnimationFrame(tick) : 0;
+      };
+      frame = window.requestAnimationFrame(tick);
     };
     const cancel = () => {
+      stopAlignment();
       window.clearTimeout(settle);
       settle = 0;
     };
     const wheel = (event: WheelEvent) => {
+      stopAlignment();
       if (!pointer.matches || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
           Math.abs(event.deltaX) >= Math.abs(event.deltaY) || (window.visualViewport?.scale ?? 1) > 1) return;
       // Small pixel deltas often start a continuous gesture. Firefox can
@@ -107,7 +133,7 @@ function CollectionRail() {
     };
     // Keyboard and scrollbar navigation come to rest without a wheel event.
     const rest = () => {
-      if (settle || !pointer.matches) return;
+      if (settle || frame || !pointer.matches) return;
       // Instant jumps and shared links can finish before the observer fires.
       const centre = window.innerHeight / 2;
       const nearest = rows.findIndex(row => row.getBoundingClientRect().bottom >= centre);
